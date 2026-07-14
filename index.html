@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calorie Calculator for Women — BMR, TDEE &amp; Macros</title>
+  <meta name="description" content="Free calorie calculator for women. Estimate BMR &amp; TDEE with Mifflin-St Jeor (−161), Harris-Benedict &amp; Katch-McArdle. Get cut/maintain/gain targets &amp; macros — inspired by ACSM &amp; NIH guidance.">
+  <meta name="google-site-verification" content="uz_j2c_UOuyTXyW6W87egnN8gHCyfSqm3kyY_XEx62w" />
+  <meta name="theme-color" content="#DB2777">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --primary:#DB2777;--primary-dark:#9D174D;--primary-light:#FCE7F3;
+      --accent:#F472B6;--ink:#831843;--muted:#64748B;--line:#E2E8F0;
+      --bg:#FDF2F8;--card:#fff;--radius:16px;
+      --shadow:0 8px 32px rgba(219,39,119,.08);
+      --ok:#059669;--warn:#D97706;--p:#DB2777;--c:#0EA5E9;--f:#D97706;
+    }
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#1E293B;line-height:1.65;font-size:15px}
+    .container{max-width:1080px;margin:0 auto;padding:0 20px}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;z-index:10}
+    .logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none}
+    .hero{padding:40px 0 24px;text-align:center;background:linear-gradient(165deg,#FCE7F3,#FBCFE8 50%,#FDF2F8)}
+    .hero-badge{display:inline-block;background:var(--primary-light);color:var(--primary-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+    .hero h1{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--ink);margin-bottom:8px}
+    .hero p{max-width:700px;margin:0 auto;color:var(--muted);font-size:15px}
+    .metrics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+    .metric-pill{padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700;color:var(--ink)}
+    .metric-pill span{color:var(--primary)}
+    .layout{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;margin:28px 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px}
+    .card h2{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:4px}
+    .card .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+    .sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-dark);margin:18px 0 10px}
+    .sec-label:first-of-type{margin-top:0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+    label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+    .input,.select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px;font:inherit;font-size:14px;font-weight:600;background:#fff}
+    .input:focus,.select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(219,39,119,.12)}
+    .hint{font-size:12px;color:var(--muted);padding:11px 12px;background:#F8FAFC;border-radius:10px;border-left:3px solid var(--accent);margin-bottom:16px}
+    .opt-row,.unit-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .opt-btn,.unit-btn{padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+    .opt-btn.active,.unit-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn-main{flex:1;min-width:140px;padding:14px 20px;background:linear-gradient(135deg,#F472B6,#DB2777);color:#fff;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    .btn-ghost{padding:14px 20px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted)}
+    .results{display:none;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+    .results.show{display:block}
+    .plan-preview{margin-top:24px;padding-top:22px;border-top:1px dashed var(--line)}
+    .plan-preview.hide{display:none}
+    .plan-preview h3{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:4px}
+    .plan-preview .pv-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+    .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .preview-cell{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:14px;text-align:center}
+    .preview-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .preview-cell .v{font-size:14px;font-weight:800;color:#94A3B8}
+    .result-hero{text-align:center;color:#fff;border-radius:18px;padding:26px;margin-bottom:16px;background:linear-gradient(145deg,#F472B6,#DB2777)}
+    .result-hero .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.92}
+    .result-hero .val{font-size:clamp(28px,6vw,48px);font-weight:900;margin:8px 0 4px}
+    .result-hero .sub{font-size:14px;opacity:.95}
+    .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .result-cell{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+    .result-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .result-cell .v{font-size:14px;font-weight:800;color:var(--primary-dark)}
+    .compare-table,.tdee-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+    .compare-table th,.compare-table td,.tdee-table th,.tdee-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+    .compare-table th,.tdee-table th{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);background:#F8FAFC}
+    .compare-table td:last-child,.compare-table th:last-child,.tdee-table td:last-child,.tdee-table th:last-child{text-align:right;font-weight:700}
+    .compare-table tr.highlight td,.tdee-table tr.highlight td{background:var(--primary-light);color:var(--primary-dark)}
+    .macro-bar{display:flex;height:18px;border-radius:999px;overflow:hidden;margin:14px 0 8px;border:1px solid var(--line)}
+    .macro-bar .mp{background:var(--p)}.macro-bar .mc{background:var(--c)}.macro-bar .mf{background:var(--f)}
+    .macro-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px}
+    .macro-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+    .macro-legend .lp{background:var(--p)}.macro-legend .lc{background:var(--c)}.macro-legend .lf{background:var(--f)}
+    .summary-table{width:100%;border-collapse:collapse;font-size:14px}
+    .summary-table td{padding:9px 0;border-bottom:1px solid var(--line)}
+    .summary-table td:first-child{color:var(--muted);font-weight:600;width:52%}
+    .summary-table td:last-child{font-weight:700;text-align:right}
+    .tip-box,.note-box{margin-top:12px;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}
+    .tip-box{background:var(--primary-light);border:1px solid #FBCFE8;color:var(--primary-dark)}
+    .note-box{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+    .sidebar{display:flex;flex-direction:column;gap:14px}
+    .sidebar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+    .sidebar-card h3{font-size:14px;font-weight:800;margin-bottom:10px}
+    .ref-table{width:100%;font-size:12px;border-collapse:collapse}
+    .ref-table td{padding:6px 0;border-bottom:1px dashed var(--line)}
+    .ref-table td:last-child{text-align:right;font-weight:700}
+    .sidebar-list{list-style:none;font-size:12px;color:var(--muted);line-height:1.9}
+    .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+    .guide-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+    .guide-card h2{font-size:16px;font-weight:800;margin-bottom:8px}
+    .guide-card p,.guide-card li{font-size:14px;color:var(--muted)}
+    .guide-card ul{padding-left:18px;margin-top:6px}
+    .formula-box{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.8;margin:12px 0;color:var(--ink)}
+    details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+    details[open]{border-color:var(--primary)}
+    summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    details p{padding:0 16px 14px;font-size:13px;color:var(--muted);line-height:1.65}
+    footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff;margin-top:20px}
+    .ad-top,.ad-sidebar,.ad-bottom,.ad-mid{display:flex;justify-content:center;align-items:center;margin:16px auto;overflow:hidden;min-height:50px}
+    .ad-top{width:100%;max-width:728px;min-height:90px}
+    .ad-mid{width:100%;max-width:728px;min-height:90px;margin:8px auto 24px}
+    .ad-sidebar{width:100%;max-width:300px;min-height:250px;border-radius:var(--radius)}
+    .ad-bottom{width:100%;max-width:320px;min-height:50px}
+    .sec-title{font-size:18px;font-weight:800;margin-bottom:12px;color:var(--ink)}
+    .met-only,.imp-only{display:none}
+    body.unit-met .met-only{display:block}
+    body.unit-imp .imp-only{display:block}
+    body.unit-imp .imp-only.flex{display:flex}
+    @media(max-width:860px){
+      .layout,.form-grid,.result-grid,.guide-grid,.preview-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body class="unit-met">
+
+<header>
+  <div class="container"><a href="#" class="logo">Calorie Calculator for Women</a></div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero-badge">BMR · TDEE · Macros · Female formula</span>
+    <h1>Calorie Calculator for Women</h1>
+    <p>Estimate your daily calories with the female Mifflin-St Jeor equation (−161), compare Harris-Benedict &amp; Katch-McArdle, then get TDEE, cut/maintain/gain targets &amp; macros — inspired by ACSM, NIH &amp; modern TDEE tools.</p>
+    <div class="metrics">
+      <div class="metric-pill"><span>Women BMR</span> −161 constant</div>
+      <div class="metric-pill"><span>Floor</span> ~1,200 kcal</div>
+      <div class="metric-pill"><span>Macros</span> P · C · F split</div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-top">
+    <script>atOptions={'key':'b31a21d357a574f5abfe948e08497cc3','format':'iframe','height':90,'width':728,'params':{}};</script>
+    <script src="https://www.highperformanceformat.com/b31a21d357a574f5abfe948e08497cc3/invoke.js"></script>
+    <script data-cfasync="false" src="https://adsterra-xxx1.js"></script>
+  </div>
+</div>
+
+<div class="container">
+  <div class="layout">
+    <main class="card">
+      <h2>Calculate your daily calories</h2>
+      <p class="sub">Built for women — uses Mifflin-St Jeor with the female constant (−161). Add body fat % for a lean-mass estimate. Pick activity &amp; goal for TDEE and macro targets.</p>
+
+      <div class="sec-label">Units</div>
+      <div class="unit-row">
+        <button type="button" class="unit-btn active" data-unit="met">Metric (kg / cm)</button>
+        <button type="button" class="unit-btn" data-unit="imp">US (lb / ft·in)</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="age">Age (years)</label>
+          <input class="input" type="number" id="age" value="30" min="18" max="80">
+        </div>
+        <div>
+          <label for="bodyFat">Body fat % <span style="font-weight:400;text-transform:none">(optional)</span></label>
+          <input class="input" type="number" id="bodyFat" placeholder="e.g. 28" min="10" max="55" step="0.1">
+        </div>
+        <div class="met-only">
+          <label for="weightKg">Weight (kg)</label>
+          <input class="input" type="number" id="weightKg" value="65" min="35" max="200" step="0.1">
+        </div>
+        <div class="imp-only">
+          <label for="weightLb">Weight (lb)</label>
+          <input class="input" type="number" id="weightLb" value="143" min="77" max="440" step="0.1">
+        </div>
+        <div class="met-only">
+          <label for="heightCm">Height (cm)</label>
+          <input class="input" type="number" id="heightCm" value="165" min="120" max="220" step="0.1">
+        </div>
+        <div class="imp-only flex" style="gap:10px">
+          <div style="flex:1">
+            <label for="heightFt">Height (ft)</label>
+            <input class="input" type="number" id="heightFt" value="5" min="3" max="7" step="1">
+          </div>
+          <div style="flex:1">
+            <label for="heightIn">Inches</label>
+            <input class="input" type="number" id="heightIn" value="5" min="0" max="11.9" step="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-label">Activity level</div>
+      <div class="opt-row" id="activityRow">
+        <button type="button" class="opt-btn" data-act="1.2">Sedentary</button>
+        <button type="button" class="opt-btn" data-act="1.375">Light</button>
+        <button type="button" class="opt-btn active" data-act="1.55">Moderate</button>
+        <button type="button" class="opt-btn" data-act="1.725">Active</button>
+        <button type="button" class="opt-btn" data-act="1.9">Very active</button>
+      </div>
+
+      <div class="sec-label">Goal</div>
+      <div class="opt-row" id="goalRow">
+        <button type="button" class="opt-btn" data-goal="lose">Lose fat (−20%)</button>
+        <button type="button" class="opt-btn active" data-goal="maintain">Maintain</button>
+        <button type="button" class="opt-btn" data-goal="gain">Build (+10%)</button>
+      </div>
+
+      <p class="hint">Women typically need ~1,600–2,400 kcal/day to maintain, depending on size &amp; activity. Essential body fat is higher than in men (~10–13%). Avoid long-term intakes below ~1,200 kcal without medical supervision.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn-main" id="btnCalc">Calculate calories</button>
+        <button type="button" class="btn-ghost" id="btnReset">Reset</button>
+      </div>
+
+      <div class="results" id="results"></div>
+
+      <div class="plan-preview" id="planPreview">
+        <h3>Your results preview</h3>
+        <p class="pv-sub">Enter your stats — you’ll get a full breakdown like this:</p>
+        <div class="preview-grid">
+          <div class="preview-cell"><div class="k">BMR</div><div class="v">~1,380 kcal</div></div>
+          <div class="preview-cell"><div class="k">TDEE</div><div class="v">~2,140 kcal</div></div>
+          <div class="preview-cell"><div class="k">Goal</div><div class="v">~2,140 kcal</div></div>
+        </div>
+        <p class="pv-sub" style="margin:0;text-align:center">Includes formula compare, activity table &amp; macro split.</p>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Activity multipliers</h3>
+        <table class="ref-table">
+          <tr><td>Sedentary</td><td>×1.2</td></tr>
+          <tr><td>Light (1–3×/wk)</td><td>×1.375</td></tr>
+          <tr><td>Moderate (3–5×)</td><td>×1.55</td></tr>
+          <tr><td>Active (6–7×)</td><td>×1.725</td></tr>
+          <tr><td>Very active</td><td>×1.9</td></tr>
+        </table>
+      </div>
+      <div class="sidebar-card">
+        <h3>Women-specific notes</h3>
+        <ul class="sidebar-list">
+          <li>· BMR uses −161 (not +5)</li>
+          <li>· Higher essential fat needs</li>
+          <li>· Safety floor ~1,200 kcal</li>
+          <li>· Cycle phase can shift appetite</li>
+          <li>· PCOS / thyroid: see clinician</li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h3>Goal shortcuts</h3>
+        <ul class="sidebar-list">
+          <li>· Mild cut: −250 to −500 kcal</li>
+          <li>· Standard cut: ~−20% TDEE</li>
+          <li>· Build: +150 to +300 kcal</li>
+          <li>· Protein ~1.6–2.2 g/kg</li>
+          <li>· Recheck after ±5–7 kg</li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <h3>Quick example</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">30 yr · 65 kg · 165 cm · moderate → BMR ~1,380 · TDEE ~2,140 kcal.</p>
+        <button type="button" class="btn-ghost" style="width:100%" id="btnExample">Load example</button>
+      </div>
+      <div class="ad-sidebar">
+        <script>atOptions={'key':'5b2625d96c11d7b599cea160717bc0f6','format':'iframe','height':250,'width':300,'params':{}};</script>
+        <script src="https://www.highperformanceformat.com/5b2625d96c11d7b599cea160717bc0f6/invoke.js"></script>
+      </div>
+    </aside>
+  </div>
+
+  <section class="guide-grid">
+    <div class="guide-card">
+      <h2>Female Mifflin-St Jeor</h2>
+      <p>The most widely validated BMR equation for modern adults. The −161 constant reflects women’s typically lower lean mass vs men at the same weight.</p>
+      <div class="formula-box">BMR = 10×kg + 6.25×cm − 5×age − 161<br>TDEE = BMR × activity</div>
+    </div>
+    <div class="guide-card">
+      <h2>Cut · maintain · build</h2>
+      <ul>
+        <li><strong>Maintain</strong> — eat near TDEE</li>
+        <li><strong>Lose</strong> — ~20% below TDEE</li>
+        <li><strong>Gain</strong> — ~10% above TDEE</li>
+        <li>Prefer slow fat loss to protect muscle</li>
+        <li>Don’t drop below ~1,200 kcal long-term</li>
+      </ul>
+    </div>
+    <div class="guide-card">
+      <h2>Macros for women</h2>
+      <ul>
+        <li><strong>Protein</strong> — satiety + muscle</li>
+        <li><strong>Carbs</strong> — training fuel</li>
+        <li><strong>Fat</strong> — hormones (~25–35%)</li>
+        <li>Optional BF% unlocks Katch-McArdle</li>
+        <li>Adjust for hunger &amp; progress</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="ad-mid">
+    <script data-cfasync="false" src="https://adsterra-xxx2.js"></script>
+  </div>
+
+  <h2 class="sec-title">FAQ</h2>
+  <details>
+    <summary>How is the women’s calorie formula different?</summary>
+    <p>Mifflin-St Jeor for women is: 10×kg + 6.25×cm − 5×age − 161. Men use +5 instead of −161. That gap reflects average differences in lean mass and essential fat — not a value judgment about metabolism “being slower,” but a population-level adjustment.</p>
+  </details>
+  <details>
+    <summary>What is a safe calorie deficit for women?</summary>
+    <p>A mild–moderate deficit of about 250–500 kcal/day (or ~15–20% below TDEE) typically supports sustainable fat loss. Avoid prolonged intakes under ~1,200 kcal without medical supervision — risk of nutrient gaps, hormonal disruption and rebound.</p>
+  </details>
+  <details>
+    <summary>Should I eat at my BMR to lose weight?</summary>
+    <p>No. BMR is your resting floor. Daily targets should start from TDEE (BMR × activity). Eating at or below BMR for long periods is usually too aggressive and hard to sustain.</p>
+  </details>
+  <details>
+    <summary>Do hormones or my cycle change calorie needs?</summary>
+    <p>Some women notice higher appetite and slight energy shifts in the luteal phase. Needs can also change with pregnancy, breastfeeding, perimenopause, PCOS or thyroid conditions. Use this estimate as a baseline and personalize with a clinician or dietitian when needed.</p>
+  </details>
+  <details>
+    <summary>Which formula should I trust?</summary>
+    <p>Mifflin-St Jeor is the default for most women. If you know body fat %, Katch-McArdle (lean-mass based) can be closer for trained or very lean athletes. Harris-Benedict is shown for comparison and often runs a bit higher.</p>
+  </details>
+  <details>
+    <summary>Is this medical advice?</summary>
+    <p>No — educational estimates only (±~10% typical error). Not for eating-disorder recovery planning, pregnancy calorie prescriptions, or clinical malnutrition care. Consult a qualified professional for personalized nutrition.</p>
+  </details>
+</div>
+
+<div class="container">
+  <div class="ad-bottom">
+    <script>atOptions={'key':'5a3667e1a909df26029e97d7d01cf2b5','format':'iframe','height':50,'width':320,'params':{}};</script>
+    <script src="https://www.highperformanceformat.com/5a3667e1a909df26029e97d7d01cf2b5/invoke.js"></script>
+    <script data-cfasync="false" src="https://adsterra-xxx3.js"></script>
+  </div>
+</div>
+
+<footer>
+  <div class="container">Calorie Calculator for Women — educational tool using Mifflin-St Jeor (−161), ACSM activity factors &amp; standard macro splits. Not medical advice.</div>
+</footer>
+
+<script>
+(function(){
+  var activity=1.55;
+  var goal='maintain';
+  var ACTIVITY=[
+    {f:1.2,n:'Sedentary',d:'Desk job, little exercise'},
+    {f:1.375,n:'Light',d:'1–3 workouts / week'},
+    {f:1.55,n:'Moderate',d:'3–5 workouts / week'},
+    {f:1.725,n:'Active',d:'6–7 sessions / week'},
+    {f:1.9,n:'Very active',d:'2× daily or physical job'}
+  ];
+
+  function byId(id){return document.getElementById(id);}
+  function fmt(n){return Math.round(n).toLocaleString();}
+  function num(el){return parseFloat(el&&el.value);}
+
+  function getMetric(){
+    var unit=document.body.classList.contains('unit-imp')?'imp':'met';
+    var kg,cm;
+    if(unit==='met'){
+      kg=num(byId('weightKg'));
+      cm=num(byId('heightCm'));
+    }else{
+      kg=num(byId('weightLb'))*0.45359237;
+      var ft=num(byId('heightFt'))||0;
+      var inch=num(byId('heightIn'))||0;
+      cm=(ft*12+inch)*2.54;
+    }
+    return {kg:kg,cm:cm,unit:unit};
+  }
+
+  function macros(kcal,kg,goalKey){
+    var pPerKg=goalKey==='lose'?1.8:(goalKey==='gain'?1.8:1.6);
+    var proteinG=Math.round(kg*pPerKg);
+    var proteinK=proteinG*4;
+    var fatPct=goalKey==='lose'?0.30:(goalKey==='gain'?0.25:0.28);
+    var fatK=kcal*fatPct;
+    var fatG=Math.round(fatK/9);
+    fatK=fatG*9;
+    var carbK=Math.max(0,kcal-proteinK-fatK);
+    var carbG=Math.round(carbK/4);
+    carbK=carbG*4;
+    var total=proteinK+carbK+fatK;
+    return {
+      proteinG:proteinG,carbG:carbG,fatG:fatG,
+      proteinK:proteinK,carbK:carbK,fatK:fatK,
+      pPct:Math.round(proteinK/total*100),
+      cPct:Math.round(carbK/total*100),
+      fPct:Math.round(fatK/total*100)
+    };
+  }
+
+  function render(){
+    var m=getMetric();
+    var age=num(byId('age'));
+    var bf=num(byId('bodyFat'));
+    if(isNaN(m.kg)||isNaN(m.cm)||m.kg<=0||m.cm<=0){alert('Enter valid weight and height.');return;}
+    if(isNaN(age)||age<18||age>100){alert('Enter a valid adult age.');return;}
+
+    // Female formulas
+    var mifflin=10*m.kg+6.25*m.cm-5*age-161;
+    var harris=447.593+9.247*m.kg+3.098*m.cm-4.330*age;
+    var katch=null,lean=null;
+    if(!isNaN(bf)&&bf>=10&&bf<=55){
+      lean=m.kg*(1-bf/100);
+      katch=370+21.6*lean;
+    }
+    var bmr=mifflin;
+    var tdee=bmr*activity;
+    var goalKcal=tdee;
+    var goalLabel='Maintain weight';
+    if(goal==='lose'){goalKcal=tdee*0.80;goalLabel='Fat loss (~20% deficit)';}
+    if(goal==='gain'){goalKcal=tdee*1.10;goalLabel='Muscle build (~10% surplus)';}
+
+    var floored=false;
+    if(goalKcal<1200){goalKcal=1200;floored=true;}
+
+    var mildCut=Math.max(1200,tdee-250);
+    var stdCut=Math.max(1200,tdee-500);
+    var leanBulk=tdee+200;
+    var mac=macros(goalKcal,m.kg,goal);
+
+    var actName='Moderate';
+    ACTIVITY.forEach(function(a){if(Math.abs(a.f-activity)<0.001) actName=a.n;});
+
+    var html='';
+    html+='<div class="result-hero">';
+    html+='<div class="lbl">Daily target · '+goalLabel+'</div>';
+    html+='<div class="val">'+fmt(goalKcal)+'</div>';
+    html+='<div class="sub">kcal / day · based on Mifflin-St Jeor (women)</div>';
+    html+='</div>';
+
+    html+='<div class="result-grid">';
+    html+='<div class="result-cell"><div class="k">BMR</div><div class="v">'+fmt(bmr)+' kcal</div></div>';
+    html+='<div class="result-cell"><div class="k">TDEE ('+actName+')</div><div class="v">'+fmt(tdee)+' kcal</div></div>';
+    html+='<div class="result-cell"><div class="k">Per hour (BMR)</div><div class="v">'+fmt(bmr/24)+' kcal</div></div>';
+    html+='</div>';
+
+    html+='<div class="sec-label">Formula comparison</div>';
+    html+='<table class="compare-table"><thead><tr><th>Formula</th><th>BMR</th></tr></thead><tbody>';
+    html+='<tr class="highlight"><td>Mifflin-St Jeor (women) ★</td><td>'+fmt(mifflin)+' kcal</td></tr>';
+    html+='<tr><td>Harris-Benedict revised (women)</td><td>'+fmt(harris)+' kcal</td></tr>';
+    if(katch!=null){
+      html+='<tr><td>Katch-McArdle (BF '+bf.toFixed(1)+'%)</td><td>'+fmt(katch)+' kcal</td></tr>';
+    }else{
+      html+='<tr><td>Katch-McArdle</td><td>Add BF%</td></tr>';
+    }
+    html+='</tbody></table>';
+
+    html+='<div class="sec-label">TDEE by activity</div>';
+    html+='<table class="tdee-table"><thead><tr><th>Level</th><th>Description</th><th>TDEE</th></tr></thead><tbody>';
+    ACTIVITY.forEach(function(a){
+      var cls=Math.abs(a.f-activity)<0.001?' class="highlight"':'';
+      html+='<tr'+cls+'><td>'+a.n+'</td><td style="font-weight:500;color:var(--muted);text-align:left">'+a.d+'</td><td>'+fmt(bmr*a.f)+'</td></tr>';
+    });
+    html+='</tbody></table>';
+
+    html+='<div class="sec-label">Suggested targets from your TDEE</div>';
+    html+='<table class="summary-table">';
+    html+='<tr><td>Mild cut (−250)</td><td>'+fmt(mildCut)+' kcal</td></tr>';
+    html+='<tr><td>Standard cut (−500)</td><td>'+fmt(stdCut)+' kcal</td></tr>';
+    html+='<tr><td>Maintain</td><td>'+fmt(tdee)+' kcal</td></tr>';
+    html+='<tr><td>Lean surplus (+200)</td><td>'+fmt(leanBulk)+' kcal</td></tr>';
+    html+='</table>';
+
+    html+='<div class="sec-label" style="margin-top:16px">Macros for your goal target</div>';
+    html+='<div class="macro-bar"><div class="mp" style="width:'+mac.pPct+'%"></div><div class="mc" style="width:'+mac.cPct+'%"></div><div class="mf" style="width:'+mac.fPct+'%"></div></div>';
+    html+='<div class="macro-legend"><span><i class="lp"></i>Protein '+mac.pPct+'%</span><span><i class="lc"></i>Carbs '+mac.cPct+'%</span><span><i class="lf"></i>Fat '+mac.fPct+'%</span></div>';
+    html+='<table class="summary-table">';
+    html+='<tr><td>Protein</td><td>'+mac.proteinG+' g · '+fmt(mac.proteinK)+' kcal</td></tr>';
+    html+='<tr><td>Carbohydrates</td><td>'+mac.carbG+' g · '+fmt(mac.carbK)+' kcal</td></tr>';
+    html+='<tr><td>Fat</td><td>'+mac.fatG+' g · '+fmt(mac.fatK)+' kcal</td></tr>';
+    html+='</table>';
+
+    if(floored){
+      html+='<div class="note-box"><strong>Safety floor applied:</strong> Your calculated goal was below 1,200 kcal, so the target was raised to 1,200. Speak with a clinician before very low-calorie diets.</div>';
+    }else if(goal==='lose'){
+      html+='<div class="tip-box"><strong>Fat-loss tip:</strong> Prioritize protein, lift 2–4×/week, and aim for ~0.25–0.5 kg/week. If energy or cycles suffer, ease the deficit.</div>';
+    }else if(goal==='gain'){
+      html+='<div class="tip-box"><strong>Build tip:</strong> Pair the surplus with progressive strength training. Women often do best with a small surplus to limit excess fat gain.</div>';
+    }else{
+      html+='<div class="tip-box"><strong>Maintain tip:</strong> Use TDEE as a starting point for 2–3 weeks, then adjust ±100–150 kcal based on scale trend and how you feel.</div>';
+    }
+
+    html+='<div class="note-box"><strong>Disclaimer:</strong> Estimates only (±~10%). Not medical advice. Pregnancy, breastfeeding, eating disorders, PCOS and thyroid conditions need individualized professional guidance.</div>';
+
+    byId('results').innerHTML=html;
+    byId('results').classList.add('show');
+    byId('planPreview').classList.add('hide');
+  }
+
+  function reset(){
+    document.body.classList.remove('unit-imp');
+    document.body.classList.add('unit-met');
+    document.querySelectorAll('.unit-btn').forEach(function(b){
+      b.classList.toggle('active',b.getAttribute('data-unit')==='met');
+    });
+    byId('age').value='30';
+    byId('bodyFat').value='';
+    byId('weightKg').value='65';
+    byId('heightCm').value='165';
+    byId('weightLb').value='143';
+    byId('heightFt').value='5';
+    byId('heightIn').value='5';
+    activity=1.55; goal='maintain';
+    document.querySelectorAll('#activityRow .opt-btn').forEach(function(b){
+      b.classList.toggle('active',b.getAttribute('data-act')==='1.55');
+    });
+    document.querySelectorAll('#goalRow .opt-btn').forEach(function(b){
+      b.classList.toggle('active',b.getAttribute('data-goal')==='maintain');
+    });
+    byId('results').classList.remove('show');
+    byId('results').innerHTML='';
+    byId('planPreview').classList.remove('hide');
+  }
+
+  function loadExample(){
+    reset();
+    byId('bodyFat').value='28';
+    render();
+  }
+
+  document.querySelectorAll('.unit-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var u=btn.getAttribute('data-unit');
+      document.body.classList.toggle('unit-met',u==='met');
+      document.body.classList.toggle('unit-imp',u==='imp');
+      document.querySelectorAll('.unit-btn').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('#activityRow .opt-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      activity=parseFloat(btn.getAttribute('data-act'));
+      document.querySelectorAll('#activityRow .opt-btn').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('#goalRow .opt-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      goal=btn.getAttribute('data-goal');
+      document.querySelectorAll('#goalRow .opt-btn').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+    });
+  });
+
+  byId('btnCalc').addEventListener('click',render);
+  byId('btnReset').addEventListener('click',reset);
+  byId('btnExample').addEventListener('click',loadExample);
+})();
+</script>
+</body>
+</html>
